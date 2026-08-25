@@ -1,0 +1,65 @@
+{
+  "queries": [
+    {
+      "id": "q1",
+      "query": "Who works at Google?",
+      "expected_entities": ["John Smith"],
+      "expected_organizations": ["Google"],
+      "description": "Find people who work at Google"
+    },
+    {
+      "id": "q2",
+      "query": "What is Jane Doe's role?",
+      "expected_answer": "VP of Engineering",
+      "description": "Find Jane Doe's role"
+    },
+    {
+      "id": "q3",
+      "query": "Where is the Technology Conference 2024?",
+      "expected_answer": "San Francisco",
+      "description": "Find conference location"
+    },
+    {
+      "id": "q4",
+      "query": "Who organized the conference?",
+      "expected_answer": "Global Tech Foundation",
+      "description": "Find conference organizer"
+    },
+    {
+      "id": "q5",
+      "query": "What topics were covered?",
+      "expected_concepts": ["Artificial Intelligence", "Machine Learning", "Deep Learning", "Cloud Computing"],
+      "description": "Find conference topics"
+    },
+    {
+      "id": "q6",
+      "query": "Where is Alice Johnson?",
+      "expected_answer": "OpenAI",
+      "description": "Find Alice Johnson's workplace"
+    },
+    {
+      "id": "q7",
+      "query": "What is related to Machine Learning?",
+      "expected_concepts": ["Artificial Intelligence", "Deep Learning", "neural networks"],
+      "description": "Find related concepts"
+    },
+    {
+      "id": "q8",
+      "query": "Who works at Microsoft?",
+      "expected_entities": ["Jane Doe"],
+      "description": "Find people who work at Microsoft"
+    },
+    {
+      "id": "q9",
+      "query": "Where is the Moscone Center?",
+      "expected_answer": "San Francisco",
+      "description": "Find venue location"
+    },
+    {
+      "id": "q10",
+      "query": "What is John Smith's role?",
+      "expected_answer": "CTO",
+      "description": "Find John Smith's role"
+    }
+  ]
+}

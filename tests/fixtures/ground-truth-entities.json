@@ -1,0 +1,50 @@
+{
+  "document": "sample.md",
+  "entities": {
+    "person": [
+      { "name": "John Smith", "mentions": 2 },
+      { "name": "Jane Doe", "mentions": 2 },
+      { "name": "Alice Johnson", "mentions": 2 }
+    ],
+    "organization": [
+      { "name": "Google", "mentions": 4 },
+      { "name": "Microsoft", "mentions": 3 },
+      { "name": "OpenAI", "mentions": 3 },
+      { "name": "Global Tech Foundation", "mentions": 2 },
+      { "name": "Meta", "mentions": 1 },
+      { "name": "Apple", "mentions": 1 },
+      { "name": "Netflix", "mentions": 1 },
+      { "name": "Amazon", "mentions": 1 }
+    ],
+    "location": [
+      { "name": "San Francisco", "mentions": 3 },
+      { "name": "New York", "mentions": 2 },
+      { "name": "London", "mentions": 1 }
+    ],
+    "concept": [
+      { "name": "Artificial Intelligence", "mentions": 2 },
+      { "name": "Machine Learning", "mentions": 3 },
+      { "name": "Deep Learning", "mentions": 2 },
+      { "name": "Cloud Computing", "mentions": 2 },
+      { "name": "neural networks", "mentions": 1 },
+      { "name": "Transformers", "mentions": 1 },
+      { "name": "attention mechanisms", "mentions": 1 },
+      { "name": "generative models", "mentions": 1 },
+      { "name": "Large Language Models", "mentions": 2 }
+    ]
+  },
+  "relationships": [
+    { "subject": "John Smith", "predicate": "works_at", "object": "Google", "confidence": 0.95 },
+    { "subject": "John Smith", "predicate": "role", "object": "CTO", "confidence": 0.9 },
+    { "subject": "Jane Doe", "predicate": "works_at", "object": "Microsoft", "confidence": 0.95 },
+    { "subject": "Jane Doe", "predicate": "role", "object": "VP of Engineering", "confidence": 0.9 },
+    { "subject": "Alice Johnson", "predicate": "works_at", "object": "OpenAI", "confidence": 0.95 },
+    { "subject": "Alice Johnson", "predicate": "role", "object": "Research Scientist", "confidence": 0.9 },
+    { "subject": "Technology Conference 2024", "predicate": "located_in", "object": "San Francisco", "confidence": 0.9 },
+    { "subject": "Technology Conference 2024", "predicate": "organized_by", "object": "Global Tech Foundation", "confidence": 0.85 },
+    { "subject": "Global Tech Foundation", "predicate": "located_in", "object": "New York", "confidence": 0.85 },
+    { "subject": "Moscone Center", "predicate": "located_in", "object": "San Francisco", "confidence": 0.9 },
+    { "subject": "Artificial Intelligence", "predicate": "related_to", "object": "Machine Learning", "confidence": 0.9 },
+    { "subject": "Machine Learning", "predicate": "related_to", "object": "Deep Learning", "confidence": 0.9 }
+  ]
+}

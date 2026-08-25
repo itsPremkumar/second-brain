@@ -1,0 +1,43 @@
+{
+  "document": "mixed-language.md",
+  "entities": {
+    "person": [
+      { "name": "John Smith", "mentions": 4 },
+      { "name": "Jane Doe", "mentions": 4 },
+      { "name": "Juan Garcia", "mentions": 1 },
+      { "name": "Maria Lopez", "mentions": 1 },
+      { "name": "Carlos Ruiz", "mentions": 1 },
+      { "name": "Jean Dupont", "mentions": 1 },
+      { "name": "Marie Martin", "mentions": 1 },
+      { "name": "Pierre Bernard", "mentions": 1 },
+      { "name": "Hans Muller", "mentions": 1 },
+      { "name": "Anna Schmidt", "mentions": 1 },
+      { "name": "Klaus Weber", "mentions": 1 }
+    ],
+    "organization": [
+      { "name": "Google", "mentions": 4 },
+      { "name": "Microsoft", "mentions": 4 },
+      { "name": "Telefonica", "mentions": 1 },
+      { "name": "BBVA", "mentions": 1 },
+      { "name": "Inditex", "mentions": 1 },
+      { "name": "Airbus", "mentions": 1 },
+      { "name": "L'Oreal", "mentions": 1 },
+      { "name": "Renault", "mentions": 1 },
+      { "name": "Siemens", "mentions": 1 },
+      { "name": "BMW", "mentions": 1 },
+      { "name": "SAP", "mentions": 1 }
+    ],
+    "location": [
+      { "name": "San Francisco", "mentions": 4 },
+      { "name": "Madrid", "mentions": 1 },
+      { "name": "Barcelona", "mentions": 1 },
+      { "name": "La Coruna", "mentions": 1 },
+      { "name": "Toulouse", "mentions": 1 },
+      { "name": "Paris", "mentions": 1 },
+      { "name": "Lyon", "mentions": 1 },
+      { "name": "Munich", "mentions": 1 },
+      { "name": "Berlin", "mentions": 1 },
+      { "name": "Walldorf", "mentions": 1 }
+    ]
+  }
+}

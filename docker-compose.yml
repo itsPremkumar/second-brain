@@ -1,0 +1,248 @@
+# Second Brain — AI-Powered Knowledge Graph
+# Docker Compose for Local Development & Production
+# Stack: Neo4j + PostgreSQL + Redis + API Server
+
+version: '3.8'
+
+services:
+  # ============================================
+  # Neo4j — Graph Database for Knowledge Graph
+  # ============================================
+  neo4j:
+    image: neo4j:5.23-community
+    container_name: second-brain-neo4j
+    restart: unless-stopped
+    ports:
+      - "7474:7474"  # HTTP Browser
+      - "7687:7687"  # Bolt protocol
+    environment:
+      - NEO4J_AUTH=${NEO4J_USER:-neo4j}/${NEO4J_PASSWORD:-secondbrain2026}
+      - NEO4J_PLUGINS=["apoc", "gds"]
+      - NEO4J_server_memory_heap_max__size=${NEO4J_HEAP_MAX:-1G}
+      - NEO4J_server_memory_pagecache_size=${NEO4J_PAGECACHE:-512M}
+      - NEO4J_dbms_security_procedures_unrestricted=apoc.*,gds.*
+      - NEO4J_dbms_security_procedures_allowlist=apoc.*,gds.*
+      - NEO4J_apoc_export_file_enabled=true
+      - NEO4J_apoc_import_file_enabled=true
+      - NEO4J_apoc_import_file_use__neo4j__config=true
+      - NEO4J_server_config_strict__validation_enabled=false
+    volumes:
+      - neo4j-data:/data
+      - neo4j-logs:/logs
+      - neo4j-import:/var/lib/neo4j/import
+      - neo4j-plugins:/plugins
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:7474 || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    networks:
+      - second-brain-net
+
+  # ============================================
+  # PostgreSQL — Document Store + pgvector
+  # ============================================
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: second-brain-postgres
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:-secondbrain}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-secondbrain2026}
+      - POSTGRES_DB=${POSTGRES_DB:-secondbrain}
+      - POSTGRES_INITDB_ARGS=--encoding=UTF-8
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-secondbrain} -d ${POSTGRES_DB:-secondbrain}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - second-brain-net
+
+  # ============================================
+  # Redis — Caching & Job Queue
+  # ============================================
+  redis:
+    image: redis:7-alpine
+    container_name: second-brain-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    command: >
+      redis-server
+      --requirepass ${REDIS_PASSWORD:-secondbrain2026}
+      --maxmemory ${REDIS_MAXMEMORY:-256mb}
+      --maxmemory-policy allkeys-lru
+      --appendonly yes
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-secondbrain2026}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - second-brain-net
+
+  # ============================================
+  # API Server — Second Brain Backend
+  # ============================================
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    container_name: second-brain-api
+    restart: unless-stopped
+    ports:
+      - "${API_PORT:-3000}:3000"
+    environment:
+      - NODE_ENV=production
+      - API_PORT=3000
+      - API_HOST=0.0.0.0
+      # Neo4j
+      - NEO4J_URL=bolt://neo4j:7687
+      - NEO4J_USER=${NEO4J_USER:-neo4j}
+      - NEO4J_PASSWORD=${NEO4J_PASSWORD:-secondbrain2026}
+      - NEO4J_DATABASE=${NEO4J_DATABASE:-neo4j}
+      # PostgreSQL
+      - POSTGRES_URL=postgresql://${POSTGRES_USER:-secondbrain}:${POSTGRES_PASSWORD:-secondbrain2026}@postgres:5432/${POSTGRES_DB:-secondbrain}
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - POSTGRES_USER=${POSTGRES_USER:-secondbrain}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-secondbrain2026}
+      - POSTGRES_DB=${POSTGRES_DB:-secondbrain}
+      # Redis
+      - REDIS_URL=redis://:${REDIS_PASSWORD:-secondbrain2026}@redis:6379
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-secondbrain2026}
+      # Security
+      - JWT_SECRET=${JWT_SECRET:-change-me-in-production}
+      - API_KEY=${API_KEY:-change-me-in-production}
+      # NLP
+      - NLP_MODEL=${NLP_MODEL:-en_core_web_sm}
+      - EMBEDDING_MODEL=${EMBEDDING_MODEL:-all-MiniLM-L6-v2}
+      # Limits
+      - MAX_DOCUMENT_SIZE_MB=50
+      - CHUNK_SIZE=1000
+      - CHUNK_OVERLAP=200
+      - MAX_ENTITIES_PER_DOCUMENT=500
+      - QUERY_TIMEOUT_MS=30000
+      # Logging
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+    depends_on:
+      neo4j:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - document-uploads:/app/uploads
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - second-brain-net
+
+  # ============================================
+  # Worker — Background Job Processor
+  # ============================================
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    container_name: second-brain-worker
+    restart: unless-stopped
+    command: ["node", "dist/worker.js"]
+    environment:
+      - NODE_ENV=production
+      # Neo4j
+      - NEO4J_URL=bolt://neo4j:7687
+      - NEO4J_USER=${NEO4J_USER:-neo4j}
+      - NEO4J_PASSWORD=${NEO4J_PASSWORD:-secondbrain2026}
+      - NEO4J_DATABASE=${NEO4J_DATABASE:-neo4j}
+      # PostgreSQL
+      - POSTGRES_URL=postgresql://${POSTGRES_USER:-secondbrain}:${POSTGRES_PASSWORD:-secondbrain2026}@postgres:5432/${POSTGRES_DB:-secondbrain}
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - POSTGRES_USER=${POSTGRES_USER:-secondbrain}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-secondbrain2026}
+      - POSTGRES_DB=${POSTGRES_DB:-secondbrain}
+      # Redis
+      - REDIS_URL=redis://:${REDIS_PASSWORD:-secondbrain2026}@redis:6379
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_PASSWORD=${REDIS_PASSWORD:-secondbrain2026}
+      # NLP
+      - NLP_MODEL=${NLP_MODEL:-en_core_web_sm}
+      - EMBEDDING_MODEL=${EMBEDDING_MODEL:-all-MiniLM-L6-v2}
+      # Limits
+      - MAX_DOCUMENT_SIZE_MB=50
+      - CHUNK_SIZE=1000
+      - CHUNK_OVERLAP=200
+      # Logging
+      - LOG_LEVEL=${LOG_LEVEL:-info}
+    depends_on:
+      neo4j:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - document-uploads:/app/uploads
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - second-brain-net
+
+# ============================================
+# Volumes
+# ============================================
+volumes:
+  neo4j-data:
+    driver: local
+  neo4j-logs:
+    driver: local
+  neo4j-import:
+    driver: local
+  neo4j-plugins:
+    driver: local
+  postgres-data:
+    driver: local
+  redis-data:
+    driver: local
+  document-uploads:
+    driver: local
+
+# ============================================
+# Networks
+# ============================================
+networks:
+  second-brain-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16
